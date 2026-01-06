@@ -1,0 +1,104 @@
+import PyPDF2
+import re
+
+def extract_text_from_pdf(pdf_path):
+    text = ""
+    with open(pdf_path, "rb") as file:
+        reader = PyPDF2.PdfReader(file)
+        for page in reader.pages:
+            if page.extract_text():
+                text += page.extract_text()
+    return text.lower()
+
+def clean_text(text):
+    text = re.sub(r'[^a-zA-Z ]', ' ', text)
+    text = re.sub(r'\s+', ' ', text)
+    return text.lower()
+
+skills = [
+    "python", "java", "c",
+    "machine learning", "data science",
+    "html", "css",
+    "sql", "data analysis"
+]
+def match_skills(resume_text, skills):
+    matched = []
+    missing = []
+
+    for skill in skills:
+        if skill in resume_text:
+            matched.append(skill)
+        else:
+            missing.append(skill)
+
+    return matched, missing
+
+def calculate_score(matched_skills, total_skills):
+    if total_skills == 0:
+        return 0
+    return round((len(matched_skills) / total_skills) * 100, 2)
+
+def detect_experience(resume_text):
+    keywords = ["experience", "years", "internship", "worked"]
+    for word in keywords:
+        if word in resume_text:
+            return "Experienced"
+    return "Fresher"
+
+def predict_job_role(matched_skills):
+    if "machine learning" in matched_skills or "data science" in matched_skills:
+        return "Data Scientist"
+    elif "python" in matched_skills and "sql" in matched_skills:
+        return "Data Analyst"
+    elif "html" in matched_skills and "css" in matched_skills:
+        return "Web Developer"
+    else:
+        return "Software Engineer"
+
+def rank_resume(score):
+    if score >= 80:
+        return "Rank 1 (Excellent)"
+    elif score >= 60:
+        return "Rank 2 (Good)"
+    elif score >= 40:
+        return "Rank 3 (Average)"
+    else:
+        return "Rank 4 (Below Average)"
+
+resume_path = r"C:/temp/MokshithaCV2.pdf"
+
+resume_text = extract_text_from_pdf(resume_path)
+resume_text = clean_text(resume_text)
+
+matched_skills, missing_skills = match_skills(resume_text, skills)
+job_role = predict_job_role(matched_skills)
+
+score = calculate_score(matched_skills, len(skills))
+experience = detect_experience(resume_text)
+rank = rank_resume(score)
+
+print("Resume Loaded Successfully\n")
+
+print("Matched Skills:")
+print(matched_skills)
+
+print("\nMissing Skills (Suggestions):")
+print(missing_skills)
+
+print("\nPredicted Job Role:")
+print(job_role)
+
+print("\nExperience Level:")
+print(experience)
+
+print("\nResume Score:")
+print(score, "%")
+
+print("\nResume Ranking:")
+print(rank)
+
+print("\nResume Status:")
+if score >= 50:
+    print("SHORTLISTED")
+else:
+    print("NOT SHORTLISTED")
